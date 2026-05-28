@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AbutionGraph - 原生本体数据库配置中心</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.27.0/build/a2a.min.js"></script>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">◉</span>
+                <span class="logo-text">AbutionGraph</span>
+                <span class="version-badge">v1.0 MVP</span>
+            </div>
+            <nav class="nav">
+                <a class="nav-item active" data-view="architecture">架构图</a>
+                <a class="nav-item" data-view="schema">本体配置</a>
+                <a class="nav-item" data-view="graph">图数据</a>
+                <a class="nav-item" data-view="temporal">时序分析</a>
+                <a class="nav-item" data-view="actions">行动函数</a>
+                <a class="nav-item" data-view="sandbox">推演沙箱</a>
+                <a class="nav-item" data-view="causal">因果追踪</a>
+                <a class="nav-item" data-view="olap">OLAP分析</a>
+            </nav>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="runDemo()">▶ 运行演示</button>
+                <button class="btn btn-primary" onclick="saveConfig()">💾 保存配置</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 架构图视图 -->
+        <section id="view-architecture" class="view active">
+            <div class="view-header">
+                <h1>系统架构图</h1>
+                <p>AbutionGraph 原生本体数据库的完整技术架构</p>
+            </div>
+            <div class="architecture-diagram">
+                <div class="arch-layer" data-layer="app">
+                    <div class="layer-label">应用层</div>
+                    <div class="layer-components">
+                        <div class="component" data-component="visualization">
+                            <span class="component-icon">📊</span>
+                            <span class="component-name">数据可视化</span>
+                        </div>
+                        <div class="component" data-component="digital-twin">
+                            <span class="component-icon">🌐</span>
+                            <span class="component-name">数字孪生</span>
+                        </div>
+                        <div class="component" data-component="knowledge-graph">
+                            <span class="component-icon">🔗</span>
+                            <span class="component-name">知识图谱</span>
+                        </div>
+                        <div class="component" data-component="ai-app">
+                            <span class="component-icon">🤖</span>
+                            <span class="component-name">AI应用</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-connector">
+                    <div class="connector-line"></div>
+                    <span class="connector-arrow">▼</span>
+                </div>
+
+                <div class="arch-layer" data-layer="analysis">
+                    <div class="layer-label">端到端分析层</div>
+                    <div class="layer-components">
+                        <div class="component" data-component="graph-search">
+                            <span class="component-icon">🔍</span>
+                            <span class="component-name">图语义检索</span>
+                        </div>
+                        <div class="component" data-component="temporal-agg">
+                            <span class="component-icon">⏱️</span>
+                            <span class="component-name">时序聚合</span>
+                        </div>
+                        <div class="component highlight" data-component="olap">
+                            <span class="component-icon">📈</span>
+                            <span class="component-name">OLAP多维分析</span>
+                        </div>
+                        <div class="component highlight" data-component="ai-fusion">
+                            <span class="component-icon">🧠</span>
+                            <span class="component-name">AI融合</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-connector">
+                    <div class="connector-line"></div>
+                    <span class="connector-arrow">▼</span>
+                </div>
+
+                <div class="arch-layer" data-layer="ontology">
+                    <div class="layer-label">本体模型层</div>
+                    <div class="layer-components">
+                        <div class="component" data-component="schema">
+                            <span class="component-icon">📋</span>
+                            <span class="component-name">本体模型</span>
+                        </div>
+                        <div class="component highlight" data-component="action-func">
+                            <span class="component-icon">⚡</span>
+                            <span class="component-name">行动函数</span>
+                        </div>
+                        <div class="component highlight" data-component="causal">
+                            <span class="component-icon">🔄</span>
+                            <span class="component-name">因果推理</span>
+                        </div>
+                        <div class="component" data-component="rule-engine">
+                            <span class="component-icon">📏</span>
+                            <span class="component-name">规则引擎</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-connector">
+                    <div class="connector-line"></div>
+                    <span class="connector-arrow">▼</span>
+                </div>
+
+                <div class="arch-layer" data-layer="storage">
+                    <div class="layer-label">数据存取层</div>
+                    <div class="layer-components">
+                        <div class="component" data-component="graph-store">
+                            <span class="component-icon">◉</span>
+                            <span class="component-name">图存储</span>
+                        </div>
+                        <div class="component" data-component="vector-store">
+                            <span class="component-icon">🎯</span>
+                            <span class="component-name">向量存储</span>
+                        </div>
+                        <div class="component" data-component="timeseries-store">
+                            <span class="component-icon">📉</span>
+                            <span class="component-name">时序存储</span>
+                        </div>
+                        <div class="component highlight" data-component="doc-store">
+                            <span class="component-icon">📄</span>
+                            <span class="component-name">文档存储</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-connector highlight">
+                    <div class="connector-line"></div>
+                    <span class="connector-arrow">▼</span>
+                </div>
+
+                <div class="arch-layer highlight" data-layer="fusion">
+                    <div class="layer-label">全域融合引擎层 ⭐ 核心</div>
+                    <div class="layer-components">
+                        <div class="component highlight" data-component="global-st-index">
+                            <span class="component-icon">🌍</span>
+                            <span class="component-name">全局时空索引</span>
+                        </div>
+                        <div class="component highlight" data-component="global-tx">
+                            <span class="component-icon">🔐</span>
+                            <span class="component-name">全局唯一事务</span>
+                        </div>
+                        <div class="component highlight" data-component="global-sched">
+                            <span class="component-icon">⚙️</span>
+                            <span class="component-name">全局资源调度</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-connector">
+                    <div class="connector-line"></div>
+                    <span class="connector-arrow">▼</span>
+                </div>
+
+                <div class="arch-layer" data-layer="ingest">
+                    <div class="layer-label">数据导入层</div>
+                    <div class="layer-components">
+                        <div class="component" data-component="etl">
+                            <span class="component-icon">🔄</span>
+                            <span class="component-name">ETL管道</span>
+                        </div>
+                        <div class="component" data-component="vectorizer">
+                            <span class="component-icon">🔢</span>
+                            <span class="component-name">向量化</span>
+                        </div>
+                        <div class="component" data-component="validator">
+                            <span class="component-icon">✅</span>
+                            <span class="component-name">数据校验</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 架构详情面板 -->
+            <div class="detail-panel" id="arch-detail">
+                <div class="detail-header">
+                    <h3 id="detail-title">选择组件查看详情</h3>
+                    <button class="btn-close" onclick="closeDetail()">×</button>
+                </div>
+                <div class="detail-content" id="detail-content">
+                    <p class="detail-placeholder">点击左侧架构图中的组件，查看详细说明和技术规格。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Schema 配置视图 -->
+        <section id="view-schema" class="view">
+            <div class="view-header">
+                <h1>本体 Schema 配置</h1>
+                <p>定义世界模型的完整规则：实体、关系、函数、约束</p>
+            </div>
+            <div class="schema-editor">
+                <div class="schema-tabs">
+                    <button class="tab-btn active" data-tab="classes">实体类 (Classes)</button>
+                    <button class="tab-btn" data-tab="relations">关系 (Relations)</button>
+                    <button class="tab-btn" data-tab="functions">函数 (Functions)</button>
+                    <button class="tab-btn" data-tab="axioms">约束 (Axioms)</button>
+                    <button class="tab-btn" data-tab="permissions">权限 (Permissions)</button>
+                </div>
+
+                <div class="tab-content active" id="tab-classes">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" onclick="addClass()">+ 添加实体类</button>
+                        <button class="btn btn-secondary" onclick="loadTelecomSchema()">📥 加载运营商模板</button>
+                    </div>
+                    <div class="classes-list" id="classes-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-relations">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" onclick="addRelation()">+ 添加关系</button>
+                    </div>
+                    <div class="relations-diagram" id="relations-diagram">
+                        <!-- 动态生成关系图 -->
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-functions">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" onclick="addFunction()">+ 添加函数</button>
+                    </div>
+                    <div class="functions-list" id="functions-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-axioms">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" onclick="addAxiom()">+ 添加约束</button>
+                    </div>
+                    <div class="axioms-list" id="axioms-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-permissions">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" onclick="addPermission()">+ 添加权限规则</button>
+                    </div>
+                    <div class="permissions-list" id="permissions-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schema JSON 预览 -->
+            <div class="schema-preview">
+                <div class="preview-header">
+                    <h3>Schema JSON</h3>
+                    <button class="btn btn-sm" onclick="copySchemaJson()">📋 复制</button>
+                </div>
+                <pre class="json-viewer" id="schema-json"></pre>
+            </div>
+        </section>
+
+        <!-- 图数据视图 -->
+        <section id="view-graph" class="view">
+            <div class="view-header">
+                <h1>图数据管理</h1>
+                <p>查看和管理图数据：顶点、边、遍历查询</p>
+            </div>
+            <div class="graph-workspace">
+                <div class="graph-sidebar">
+                    <div class="sidebar-section">
+                        <h4>统计概览</h4>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-vertices">0</span>
+                                <span class="stat-label">顶点</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-edges">0</span>
+                                <span class="stat-label">边</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-classes">0</span>
+                                <span class="stat-label">实体类</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4>实体类分布</h4>
+                        <div class="class-distribution" id="class-distribution">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4>快速查询</h4>
+                        <div class="quick-queries">
+                            <button class="query-btn" onclick="queryByClass('telecom.customer')">客户</button>
+                            <button class="query-btn" onclick="queryByClass('telecom.account')">账户</button>
+                            <button class="query-btn" onclick="queryByClass('telecom.device')">设备</button>
+                            <button class="query-btn" onclick="queryByClass('telecom.order')">订单</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="graph-canvas" id="graph-canvas">
+                    <div class="graph-visualization" id="graph-visualization">
+                        <svg id="graph-svg" width="100%" height="100%"></svg>
+                    </div>
+                    <div class="graph-controls">
+                        <button class="control-btn" onclick="zoomIn()">🔍+</button>
+                        <button class="control-btn" onclick="zoomOut()">🔍-</button>
+                        <button class="control-btn" onclick="resetView()">🏠</button>
+                        <button class="control-btn" onclick="toggleLabels()">🏷️</button>
+                    </div>
+                </div>
+
+                <div class="graph-details">
+                    <div class="detail-header">
+                        <h4>查询结果</h4>
+                    </div>
+                    <div class="query-results" id="query-results">
+                        <p class="placeholder">选择实体类或执行查询查看结果</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cypher 查询面板 -->
+            <div class="query-panel">
+                <h4>图查询 (Cypher)</h4>
+                <textarea id="cypher-query" placeholder="MATCH (c:telecom.customer)-[:owns_account]->(a:telecom.account) RETURN c, a LIMIT 50"></textarea>
+                <div class="query-actions">
+                    <button class="btn btn-primary" onclick="executeQuery()">▶ 执行查询</button>
+                    <button class="btn btn-secondary" onclick="explainQuery()">📖 EXPLAIN</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 时序分析视图 -->
+        <section id="view-temporal" class="view">
+            <div class="view-header">
+                <h1>时序聚合分析</h1>
+                <p>时间窗口聚合、滑动计算、状态演变追踪</p>
+            </div>
+            <div class="temporal-workspace">
+                <div class="temporal-config">
+                    <div class="config-card">
+                        <h4>聚合配置</h4>
+                        <div class="form-group">
+                            <label>实体</label>
+                            <select id="temporal-entity">
+                                <option value="telecom.customer">客户</option>
+                                <option value="telecom.call_record">通话记录</option>
+                                <option value="telecom.data_usage">流量使用</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>时间粒度</label>
+                            <select id="temporal-granularity">
+                                <option value="MINUTE">分钟</option>
+                                <option value="HOUR">小时</option>
+                                <option value="DAY" selected>天</option>
+                                <option value="MONTH">月</option>
+                                <option value="YEAR">年</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>聚合类型</label>
+                            <select id="temporal-agg-type">
+                                <option value="SUM">求和 (SUM)</option>
+                                <option value="AVG">均值 (AVG)</option>
+                                <option value="MAX">最大值 (MAX)</option>
+                                <option value="MIN">最小值 (MIN)</option>
+                                <option value="COUNT">计数 (COUNT)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>时间范围</label>
+                            <select id="temporal-range">
+                                <option value="7">最近7天</option>
+                                <option value="30" selected>最近30天</option>
+                                <option value="90">最近90天</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="runTemporalAgg()">▶ 运行聚合</button>
+                    </div>
+                </div>
+
+                <div class="temporal-chart" id="temporal-chart">
+                    <div class="chart-placeholder">
+                        <p>📈 时序数据图表</p>
+                        <p class="hint">配置参数后点击"运行聚合"生成图表</p>
+                    </div>
+                </div>
+
+                <div class="temporal-results">
+                    <h4>聚合结果</h4>
+                    <table class="data-table" id="temporal-results-table">
+                        <thead>
+                            <tr>
+                                <th>时间窗口</th>
+                                <th>聚合值</th>
+                                <th>样本数</th>
+                            </tr>
+                        </thead>
+                        <tbody id="temporal-results-body">
+                            <!-- 动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 行动函数视图 -->
+        <section id="view-actions" class="view">
+            <div class="view-header">
+                <h1>行动函数引擎</h1>
+                <p>状态变更触发、LLM 决策、因果传导</p>
+            </div>
+            <div class="actions-workspace">
+                <div class="actions-flow">
+                    <h4>触发流程</h4>
+                    <div class="flow-diagram">
+                        <div class="flow-step">
+                            <span class="step-num">1</span>
+                            <span class="step-icon">📝</span>
+                            <span class="step-label">状态变更</span>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <span class="step-num">2</span>
+                            <span class="step-icon">🔍</span>
+                            <span class="step-label">条件评估</span>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step highlight">
+                            <span class="step-num">3</span>
+                            <span class="step-icon">🤖</span>
+                            <span class="step-label">LLM 决策</span>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <span class="step-num">4</span>
+                            <span class="step-icon">🔄</span>
+                            <span class="step-label">因果传导</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="function-selector">
+                    <h4>选择函数执行</h4>
+                    <div class="function-list" id="function-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="function-executor">
+                    <h4>函数配置</h4>
+                    <div id="function-config">
+                        <p class="placeholder">选择函数查看配置</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="executeFunction()">▶ 执行函数</button>
+                </div>
+
+                <div class="execution-history">
+                    <h4>执行历史</h4>
+                    <div class="history-list" id="execution-history">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 推演沙箱视图 -->
+        <section id="view-sandbox" class="view">
+            <div class="view-header">
+                <h1>推演沙箱</h1>
+                <p>秒级创建沙箱、场景假设模拟、状态差异对比</p>
+            </div>
+            <div class="sandbox-workspace">
+                <div class="sandbox-info">
+                    <div class="info-card">
+                        <span class="info-value" id="sandbox-count">0</span>
+                        <span class="info-label">活跃沙箱</span>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-value">&lt;500ms</span>
+                        <span class="info-label">创建耗时</span>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-value">1000+</span>
+                        <span class="info-label">并发支持</span>
+                    </div>
+                </div>
+
+                <div class="sandbox-create">
+                    <h4>创建新沙箱</h4>
+                    <div class="create-form">
+                        <div class="form-group">
+                            <label>沙箱名称</label>
+                            <input type="text" id="sandbox-name" placeholder="输入沙箱名称">
+                        </div>
+                        <div class="form-group">
+                            <label>复制策略</label>
+                            <select id="sandbox-strategy">
+                                <option value="action">行动级 (轻量)</option>
+                                <option value="full">全量副本 (重量)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>TTL (小时)</label>
+                            <input type="number" id="sandbox-ttl" value="1" min="1" max="24">
+                        </div>
+                        <button class="btn btn-primary" onclick="createSandbox()">⚡ 创建沙箱</button>
+                    </div>
+                </div>
+
+                <div class="sandbox-list">
+                    <h4>活跃沙箱</h4>
+                    <div class="sandboxes" id="sandboxes-list">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="hypothesis-sim">
+                    <h4>🔬 假设推演</h4>
+                    <div class="sim-config">
+                        <div class="form-group">
+                            <label>📦 选择沙箱</label>
+                            <select id="sim-sandbox">
+                                <!-- 动态生成 -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>💡 假设场景</label>
+                            <textarea id="sim-hypothesis" placeholder="例如：将客户张伟的信用评分从650提升到750，观察订单审批结果变化"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="runSimulation()">🧠 开始推理推演</button>
+                    </div>
+                    <div class="sim-results" id="sim-results">
+                        <div class="sim-empty">
+                            <div class="sim-empty-icon">🔮</div>
+                            <p>选择一个假设场景，点击"开始推理推演"</p>
+                            <p style="font-size: 12px; margin-top: 8px;">系统将模拟因果传导链，展示推理过程</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 因果追踪视图 -->
+        <section id="view-causal" class="view">
+            <div class="view-header">
+                <h1>因果追踪</h1>
+                <p>自动追踪因果链、LLM 解释传导路径</p>
+            </div>
+            <div class="causal-workspace">
+                <div class="causal-chain viz" id="causal-chain-viz">
+                    <h4>因果链可视化</h4>
+                    <svg id="causal-svg" width="100%" height="400"></svg>
+                </div>
+
+                <div class="causal-events">
+                    <h4>事件列表</h4>
+                    <div class="events-list" id="causal-events">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <div class="causal-explanation">
+                    <h4>LLM 因果解释</h4>
+                    <div class="explanation-box" id="causal-explanation">
+                        <p class="placeholder">选择事件查看 LLM 生成的因果解释</p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="explainCausal()">🤖 生成解释</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- OLAP 分析视图 -->
+        <section id="view-olap" class="view">
+            <div class="view-header">
+                <h1>OLAP 多维分析</h1>
+                <p>数据立方体、钻取/上卷/切片/切块</p>
+            </div>
+            <div class="olap-workspace">
+                <div class="olap-cube-config">
+                    <h4>数据立方体配置</h4>
+                    <div class="cube-builder">
+                        <div class="form-group">
+                            <label>立方体名称</label>
+                            <input type="text" id="cube-name" value="customer_analysis">
+                        </div>
+                        <div class="dimensions-config">
+                            <h5>维度</h5>
+                            <div class="dimension-list" id="dimension-list">
+                                <div class="dimension-item">
+                                    <span>地区 (region)</span>
+                                    <button class="btn-remove" onclick="removeDim(this)">×</button>
+                                </div>
+                                <div class="dimension-item">
+                                    <span>套餐类型 (plan_type)</span>
+                                    <button class="btn-remove" onclick="removeDim(this)">×</button>
+                                </div>
+                                <div class="dimension-item">
+                                    <span>时间 (time)</span>
+                                    <button class="btn-remove" onclick="removeDim(this)">×</button>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm" onclick="addDimension()">+ 添加维度</button>
+                        </div>
+                        <div class="measures-config">
+                            <h5>度量</h5>
+                            <div class="measure-list" id="measure-list">
+                                <div class="measure-item">
+                                    <span>收入 (revenue) - SUM</span>
+                                    <button class="btn-remove" onclick="removeMeasure(this)">×</button>
+                                </div>
+                                <div class="measure-item">
+                                    <span>客户数 (customer_count) - COUNT</span>
+                                    <button class="btn-remove" onclick="removeMeasure(this)">×</button>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm" onclick="addMeasure()">+ 添加度量</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="createCube()">📦 创建立方体</button>
+                </div>
+
+                <div class="olap-operations">
+                    <h4>OLAP 操作</h4>
+                    <div class="operations-grid">
+                        <button class="op-btn" onclick="olapDrillDown()">
+                            <span class="op-icon">⬇️</span>
+                            <span class="op-label">钻取 (Drill Down)</span>
+                        </button>
+                        <button class="op-btn" onclick="olapRollUp()">
+                            <span class="op-icon">⬆️</span>
+                            <span class="op-label">上卷 (Roll Up)</span>
+                        </button>
+                        <button class="op-btn" onclick="olapSlice()">
+                            <span class="op-icon">🔪</span>
+                            <span class="op-label">切片 (Slice)</span>
+                        </button>
+                        <button class="op-btn" onclick="olapDice()">
+                            <span class="op-icon">🎲</span>
+                            <span class="op-label">切块 (Dice)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="olap-results">
+                    <h4>📊 分析结果</h4>
+                    <div id="olap-results-cards">
+                        <div style="text-align: center; padding: 60px; color: var(--text-muted);">
+                            <div style="font-size: 48px; margin-bottom: 12px;">📈</div>
+                            <p>点击上方 OLAP 操作按钮查看分析结果</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 状态栏 -->
+    <footer class="status-bar">
+        <div class="status-item">
+            <span class="status-indicator online"></span>
+            <span>系统就绪</span>
+        </div>
+        <div class="status-item">
+            <span>架构: 7层</span>
+        </div>
+        <div class="status-item">
+            <span>引擎: 9个</span>
+        </div>
+        <div class="status-item">
+            <span id="status-time"></span>
+        </div>
+    </footer>
+
+    <!-- Toast 通知 -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

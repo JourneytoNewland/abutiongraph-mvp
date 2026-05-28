@@ -1,0 +1,252 @@
+{
+  "name": "telecom_ontology",
+  "version": "1.0.0",
+  "description": "Telecom Business Ontology Schema",
+  "classes": {
+    "telecom.customer": {
+      "id": "telecom.customer",
+      "name": "客户",
+      "description": "电信客户",
+      "attributes": [
+        {"name": "name", "type": "String", "required": true},
+        {"name": "phone_number", "type": "String", "required": true},
+        {"name": "credit_score", "type": "Integer", "default": 700},
+        {"name": "balance", "type": "Float", "default": 0.0},
+        {"name": "risk_score", "type": "Float", "default": 0.0}
+      ],
+      "temporal": false,
+      "action_functions": ["telecom.check_balance", "telecom.risk_alert"]
+    },
+    "telecom.account": {
+      "id": "telecom.account",
+      "name": "账户",
+      "description": "客户账户",
+      "attributes": [
+        {"name": "account_number", "type": "String", "required": true},
+        {"name": "account_type", "type": "Enum[prepaid,postpaid]", "required": true},
+        {"name": "status", "type": "Enum[active,suspended,closed]", "default": "active"}
+      ],
+      "temporal": false
+    },
+    "telecom.device": {
+      "id": "telecom.device",
+      "name": "设备",
+      "description": "移动设备",
+      "attributes": [
+        {"name": "imei", "type": "String", "required": true},
+        {"name": "device_type", "type": "Enum[smartphone,tablet,iot]", "required": true}
+      ],
+      "temporal": true
+    },
+    "telecom.plan": {
+      "id": "telecom.plan",
+      "name": "套餐",
+      "description": "服务套餐",
+      "attributes": [
+        {"name": "plan_name", "type": "String", "required": true},
+        {"name": "monthly_fee", "type": "Float", "required": true},
+        {"name": "data_quota_mb", "type": "Integer", "default": 1024},
+        {"name": "voice_quota_minutes", "type": "Integer", "default": 1000}
+      ],
+      "temporal": false
+    },
+    "telecom.cell_tower": {
+      "id": "telecom.cell_tower",
+      "name": "基站",
+      "description": "蜂窝基站",
+      "attributes": [
+        {"name": "tower_id", "type": "String", "required": true},
+        {"name": "latitude", "type": "Float", "required": true},
+        {"name": "longitude", "type": "Float", "required": true},
+        {"name": "capacity", "type": "Integer", "default": 1000}
+      ],
+      "temporal": true
+    },
+    "telecom.call_record": {
+      "id": "telecom.call_record",
+      "name": "通话记录",
+      "description": "语音通话记录",
+      "attributes": [
+        {"name": "caller_number", "type": "String", "required": true},
+        {"name": "callee_number", "type": "String", "required": true},
+        {"name": "duration_seconds", "type": "Integer", "default": 0},
+        {"name": "call_type", "type": "Enum[voice,video,voicemail]", "default": "voice"}
+      ],
+      "temporal": true
+    },
+    "telecom.data_usage": {
+      "id": "telecom.data_usage",
+      "name": "流量使用",
+      "description": "数据使用记录",
+      "attributes": [
+        {"name": "phone_number", "type": "String", "required": true},
+        {"name": "bytes_used", "type": "Integer", "default": 0},
+        {"name": "apn", "type": "String"}
+      ],
+      "temporal": true
+    },
+    "telecom.order": {
+      "id": "telecom.order",
+      "name": "订单",
+      "description": "客户订单",
+      "attributes": [
+        {"name": "order_type", "type": "Enum[new_subscription,plan_change,device_purchase,recharge]", "required": true},
+        {"name": "amount", "type": "Float", "default": 0.0},
+        {"name": "status", "type": "Enum[pending,approved,rejected,completed]", "default": "pending"}
+      ],
+      "temporal": true,
+      "action_functions": ["telecom.approve_order"]
+    }
+  },
+  "relations": [
+    {
+      "id": "telecom.owns_account",
+      "name": "拥有账户",
+      "source": "telecom.customer",
+      "target": "telecom.account",
+      "temporal": false
+    },
+    {
+      "id": "telecom.uses_device",
+      "name": "使用设备",
+      "source": "telecom.customer",
+      "target": "telecom.device",
+      "temporal": true
+    },
+    {
+      "id": "telecom.subscribes_plan",
+      "name": "订阅套餐",
+      "source": "telecom.account",
+      "target": "telecom.plan",
+      "aggregation": {
+        "type": "SUM",
+        "source_attr": "monthly_fee",
+        "time_window": "MONTH"
+      }
+    },
+    {
+      "id": "telecom.connects_to_tower",
+      "name": "连接基站",
+      "source": "telecom.device",
+      "target": "telecom.cell_tower",
+      "temporal": true
+    },
+    {
+      "id": "telecom.makes_call",
+      "name": "发起通话",
+      "source": "telecom.customer",
+      "target": "telecom.call_record",
+      "aggregation": {
+        "type": "SUM",
+        "source_attr": "duration_seconds",
+        "time_window": "DAY",
+        "group_by": ["call_type"]
+      },
+      "temporal": true
+    },
+    {
+      "id": "telecom.uses_data",
+      "name": "使用流量",
+      "source": "telecom.customer",
+      "target": "telecom.data_usage",
+      "aggregation": {
+        "type": "SUM",
+        "source_attr": "bytes_used",
+        "time_window": "DAY",
+        "group_by": ["apn"]
+      },
+      "temporal": true
+    },
+    {
+      "id": "telecom.places_order",
+      "name": "下单",
+      "source": "telecom.customer",
+      "target": "telecom.order",
+      "temporal": true
+    }
+  ],
+  "functions": [
+    {
+      "id": "telecom.check_balance",
+      "name": "余额检查",
+      "description": "检查账户余额是否充足",
+      "input_attrs": ["balance", "threshold"],
+      "conditions": [],
+      "type": "builtin",
+      "uses_llm": false
+    },
+    {
+      "id": "telecom.calculate_charges",
+      "name": "费用计算",
+      "description": "计算使用费用",
+      "input_attrs": ["duration", "data_mb"],
+      "conditions": [],
+      "type": "builtin",
+      "uses_llm": false
+    },
+    {
+      "id": "telecom.risk_score",
+      "name": "风险评分",
+      "description": "计算欺诈风险评分",
+      "input_attrs": ["late_payments", "debt_ratio"],
+      "conditions": [],
+      "type": "builtin",
+      "uses_llm": false
+    },
+    {
+      "id": "telecom.approve_order",
+      "name": "订单审批",
+      "description": "根据信用评分审批订单",
+      "input_attrs": ["credit_score", "amount"],
+      "conditions": [
+        {"attr": "order_type", "op": "IN", "value": ["new_subscription", "plan_change"]}
+      ],
+      "type": "llm_decision",
+      "llm_prompt": "Based on customer credit score and order amount, decide whether to approve or reject. Credit score >= 650 and amount <= 1000 should be approved.",
+      "targets": ["telecom.order.status"],
+      "uses_llm": true
+    },
+    {
+      "id": "telecom.risk_alert",
+      "name": "风险告警",
+      "description": "风险评分超过阈值时触发告警",
+      "input_attrs": ["risk_score"],
+      "conditions": [
+        {"attr": "risk_score", "op": "GT", "value": 70.0}
+      ],
+      "type": "builtin",
+      "uses_llm": false
+    }
+  ],
+  "permissions": [
+    {
+      "target": "telecom.customer",
+      "principals": [{"role": "customer"}],
+      "effect": "allow",
+      "attributes": ["name", "phone_number", "balance"],
+      "row_filter": {"attr": "id", "op": "EQ", "value": "${user.id}"}
+    },
+    {
+      "target": "telecom.customer",
+      "principals": [{"role": "admin"}],
+      "effect": "allow",
+      "attributes": ["*"]
+    }
+  ],
+  "time_series": [
+    {
+      "entity_class": "telecom.call_record",
+      "time_field": "timestamp",
+      "granularity": "DAY",
+      "aggregation": "SUM",
+      "value_field": "duration_seconds"
+    },
+    {
+      "entity_class": "telecom.data_usage",
+      "time_field": "timestamp",
+      "granularity": "DAY",
+      "aggregation": "SUM",
+      "value_field": "bytes_used"
+    }
+  ]
+}
