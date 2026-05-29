@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AbutionGraph - 原生本体数据库配置中心</title>
     <link rel="stylesheet" href="css/styles.css">
-    <script src="https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.27.0/build/a2a.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
 </head>
 <body>
     <!-- 顶部导航 -->
@@ -321,14 +321,38 @@
                 </div>
 
                 <div class="graph-canvas" id="graph-canvas">
+                    <div class="graph-legend" id="graph-legend">
+                        <div class="graph-legend-title">图例</div>
+                        <div class="graph-legend-item"><div class="graph-legend-dot" style="background: #2563eb;"></div>客户</div>
+                        <div class="graph-legend-item"><div class="graph-legend-dot" style="background: #10b981;"></div>账户</div>
+                        <div class="graph-legend-item"><div class="graph-legend-dot" style="background: #f59e0b;"></div>设备</div>
+                        <div class="graph-legend-item"><div class="graph-legend-dot" style="background: #8b5cf6;"></div>套餐</div>
+                        <div class="graph-legend-item"><div class="graph-legend-dot" style="background: #84cc16;"></div>订单</div>
+                        <div class="graph-legend-item"><div class="graph-legend-dot" style="background: #06b6d4;"></div>基站</div>
+                    </div>
                     <div class="graph-visualization" id="graph-visualization">
-                        <svg id="graph-svg" width="100%" height="100%"></svg>
+                        <div id="vis-network" style="width: 100%; height: 100%;"></div>
                     </div>
                     <div class="graph-controls">
-                        <button class="control-btn" onclick="zoomIn()">🔍+</button>
-                        <button class="control-btn" onclick="zoomOut()">🔍-</button>
-                        <button class="control-btn" onclick="resetView()">🏠</button>
-                        <button class="control-btn" onclick="toggleLabels()">🏷️</button>
+                        <button class="control-btn" onclick="graphZoomIn()" title="放大">🔍+</button>
+                        <button class="control-btn" onclick="graphZoomOut()" title="缩小">🔍-</button>
+                        <button class="control-btn" onclick="graphFit()" title="适应屏幕">🎯</button>
+                        <button class="control-btn" onclick="graphToggleLabels()" title="切换标签">🏷️</button>
+                        <button class="control-btn" onclick="graphTogglePhysics()" title="切换布局">⚡</button>
+                    </div>
+                    <div class="graph-stats-bar" id="graph-stats-bar">
+                        <div class="graph-stat">
+                            <div class="graph-stat-value" id="stat-nodes">0</div>
+                            <div class="graph-stat-label">节点</div>
+                        </div>
+                        <div class="graph-stat">
+                            <div class="graph-stat-value" id="stat-edges">0</div>
+                            <div class="graph-stat-label">边</div>
+                        </div>
+                        <div class="graph-stat">
+                            <div class="graph-stat-value" id="stat-physics">ON</div>
+                            <div class="graph-stat-label">物理引擎</div>
+                        </div>
                     </div>
                 </div>
 

@@ -602,7 +602,7 @@ body {
 }
 
 .graph-canvas {
-    background: var(--bg-panel);
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     position: relative;
@@ -616,26 +616,105 @@ body {
 
 .graph-controls {
     position: absolute;
-    bottom: 16px;
+    top: 16px;
     right: 16px;
     display: flex;
     gap: 8px;
+    z-index: 100;
 }
 
 .control-btn {
     width: 36px;
     height: 36px;
-    background: var(--bg-card);
+    background: rgba(30, 41, 59, 0.9);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     color: var(--text-primary);
     font-size: 16px;
     cursor: pointer;
     transition: var(--transition);
+    backdrop-filter: blur(8px);
 }
 
 .control-btn:hover {
     background: var(--primary);
+}
+
+.graph-legend {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    backdrop-filter: blur(8px);
+    z-index: 100;
+}
+
+.graph-legend-title {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.graph-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 11px;
+}
+
+.graph-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.graph-stats-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 20px;
+    display: flex;
+    gap: 24px;
+    backdrop-filter: blur(8px);
+    z-index: 100;
+}
+
+.graph-stat {
+    text-align: center;
+}
+
+.graph-stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.graph-stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+/* vis-network 覆盖样式 */
+.vis-network {
+    background: transparent !important;
+}
+
+.vis-tooltip {
+    background: rgba(30, 41, 59, 0.95) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    padding: 12px !important;
+    color: var(--text-primary) !important;
+    font-size: 13px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
 
 .graph-details {

@@ -677,36 +677,32 @@ function renderClassDistribution() {
     }).join('');
 }
 
-function renderGraphVisualization() {
-    const svg = document.getElementById('graph-svg');
-    if (!svg) return;
+// ========================================
+// 图可视化 - vis-network
+// ========================================
+let network = null;
+let showLabels = true;
+let physicsEnabled = true;
 
-    svg.innerHTML = '';
+function renderGraphVisualization() {
+    const container = document.getElementById('vis-network');
+    if (!container) return;
 
     const vertices = state.graph.vertices;
     const edges = state.graph.edges;
 
     if (vertices.length === 0) return;
 
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const width = 900;
-    const height = 550;
-
-    const classGroups = {};
-    vertices.forEach(v => {
-        if (!classGroups[v.class]) classGroups[v.class] = [];
-        classGroups[v.class].push(v);
-    });
-
+    // 节点颜色配置
     const classColors = {
-        'telecom.customer': '#2563eb',
-        'telecom.account': '#10b981',
-        'telecom.device': '#f59e0b',
-        'telecom.plan': '#8b5cf6',
-        'telecom.cell_tower': '#06b6d4',
-        'telecom.call_record': '#ec4899',
-        'telecom.data_usage': '#ef4444',
-        'telecom.order': '#84cc16'
+        'telecom.customer': { background: '#2563eb', border: '#3b82f6', highlight: '#60a5fa' },
+        'telecom.account': { background: '#10b981', border: '#34d399', highlight: '#6ee7b7' },
+        'telecom.device': { background: '#f59e0b', border: '#fbbf24', highlight: '#fcd34d' },
+        'telecom.plan': { background: '#8b5cf6', border: '#a78bfa', highlight: '#c4b5fd' },
+        'telecom.cell_tower': { background: '#06b6d4', border: '#22d3ee', highlight: '#67e8f9' },
+        'telecom.call_record': { background: '#ec4899', border: '#f472b6', highlight: '#f9a8d4' },
+        'telecom.data_usage': { background: '#ef4444', border: '#f87171', highlight: '#fca5a5' },
+        'telecom.order': { background: '#84cc16', border: '#a3e635', highlight: '#bef264' }
     };
 
     const relationColors = {
@@ -719,139 +715,159 @@ function renderGraphVisualization() {
         'connects_to_tower': '#06b6d4'
     };
 
-    const classCount = Object.keys(classGroups).length;
-    const centerX = width / 2;
-    const centerY = height / 2;
-    const classRadius = Math.min(width, height) / 2 - 100;
-
-    const classPositions = {};
-    Object.keys(classGroups).forEach((cls, i) => {
-        const angle = (2 * Math.PI * i) / classCount - Math.PI / 2;
-        classPositions[cls] = {
-            x: centerX + classRadius * Math.cos(angle),
-            y: centerY + classRadius * Math.sin(angle)
+    // 构建 vis-network 数据
+    const nodes = vertices.map(v => {
+        const colors = classColors[v.class] || { background: '#64748b', border: '#94a3b8', highlight: '#cbd5e1' };
+        return {
+            id: v.id,
+            label: showLabels ? v.label : '',
+            title: `${v.label}\n${v.class.split('.').pop()}\n\n${Object.entries(v.attrs).map(([k, val]) => `${k}: ${val}`).join('\n')}`,
+            group: v.class.split('.').pop(),
+            shape: 'dot',
+            size: v.class === 'telecom.customer' ? 30 :
+                  v.class === 'telecom.order' ? 20 : 24,
+            color: {
+                background: colors.background,
+                border: colors.border,
+                highlight: { background: colors.highlight, border: colors.border }
+            },
+            font: { color: '#ffffff', size: 12, face: 'Arial' },
+            shadow: { enabled: true, size: 15, x: 0, y: 3, color: 'rgba(0,0,0,0.3)' }
         };
     });
 
-    // 绘制边
-    edges.forEach(edge => {
-        const source = vertices.find(v => v.id === edge.source);
-        const target = vertices.find(v => v.id === edge.target);
-        if (!source || !target) return;
-
-        const sourcePos = classPositions[source.class] || { x: centerX, y: centerY };
-        const targetPos = classPositions[target.class] || { x: centerX, y: centerY };
-
-        const midX = (sourcePos.x + targetPos.x) / 2;
-        const midY = (sourcePos.y + targetPos.y) / 2;
-        const dx = targetPos.x - sourcePos.x;
-        const dy = targetPos.y - sourcePos.y;
-        const len = Math.sqrt(dx*dx + dy*dy);
-        const offset = 20;
-        const ctrlX = midX + (dy/len) * offset;
-        const ctrlY = midY - (dx/len) * offset;
-
-        const path = document.createElementNS(svgNS, 'path');
-        const d = `M ${sourcePos.x} ${sourcePos.y} Q ${ctrlX} ${ctrlY} ${targetPos.x} ${targetPos.y}`;
-        path.setAttribute('d', d);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', relationColors[edge.relation] || '#475569');
-        path.setAttribute('stroke-width', '2');
-        path.setAttribute('opacity', '0.5');
-        svg.appendChild(path);
+    const edgeData = edges.map(e => {
+        const source = vertices.find(v => v.id === e.source);
+        const target = vertices.find(v => v.id === e.target);
+        return {
+            id: `${e.source}-${e.target}-${Math.random()}`,
+            from: e.source,
+            to: e.target,
+            title: e.relation.replace(/_/g, ' '),
+            color: { color: relationColors[e.relation] || '#64748b', highlight: '#94a3b8' },
+            width: 2,
+            arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+            smooth: { type: 'continuous', roundness: 0.5 }
+        };
     });
 
-    // 绘制类标签和顶点
-    Object.entries(classPositions).forEach(([cls, pos]) => {
-        const color = classColors[cls] || '#2563eb';
-        const group = classGroups[cls];
-        const className = state.schema.classes[cls]?.name || cls.split('.').pop();
+    const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edgeData) };
 
-        const labelBg = document.createElementNS(svgNS, 'rect');
-        const labelWidth = className.length * 16 + 20;
-        labelBg.setAttribute('x', pos.x - labelWidth/2);
-        labelBg.setAttribute('y', pos.y - 75);
-        labelBg.setAttribute('width', labelWidth);
-        labelBg.setAttribute('height', 24);
-        labelBg.setAttribute('rx', '12');
-        labelBg.setAttribute('fill', color);
-        svg.appendChild(labelBg);
+    const options = {
+        nodes: {
+            borderWidth: 2,
+            borderWidthSelected: 3
+        },
+        edges: {
+            selectionWidth: 3
+        },
+        physics: {
+            enabled: physicsEnabled,
+            barnesHut: {
+                gravitationalConstant: -3000,
+                centralGravity: 0.3,
+                springLength: 150,
+                springConstant: 0.04,
+                damping: 0.09
+            },
+            stabilization: { iterations: 200 }
+        },
+        interaction: {
+            hover: true,
+            tooltipDelay: 100,
+            hideEdgesOnDrag: true,
+            multiselect: true,
+            navigationButtons: false,
+            keyboard: true
+        },
+        layout: {
+            improvedLayout: true
+        }
+    };
 
-        const labelText = document.createElementNS(svgNS, 'text');
-        labelText.setAttribute('x', pos.x);
-        labelText.setAttribute('y', pos.y - 58);
-        labelText.setAttribute('text-anchor', 'middle');
-        labelText.setAttribute('fill', 'white');
-        labelText.setAttribute('font-size', '12');
-        labelText.setAttribute('font-weight', 'bold');
-        labelText.textContent = `${className} (${group.length})`;
-        svg.appendChild(labelText);
+    // 销毁旧网络，创建新网络
+    if (network) {
+        network.destroy();
+    }
 
-        const count = group.length;
-        const vertexRadius = Math.min(80, 30 + count * 5);
+    network = new vis.Network(container, data, options);
 
-        group.forEach((v, i) => {
-            const angle = (2 * Math.PI * i) / count - Math.PI / 2 + (Object.keys(classPositions).indexOf(cls) * 0.5);
-            const vx = pos.x + vertexRadius * Math.cos(angle);
-            const vy = pos.y + vertexRadius * Math.sin(angle);
+    // 事件处理
+    network.on('click', function(params) {
+        if (params.nodes.length > 0) {
+            const nodeId = params.nodes[0];
+            const vertex = vertices.find(v => v.id === nodeId);
+            if (vertex) {
+                showVertexDetail(vertex);
+                // 高亮相关节点和边
+                network.selectEdges(edgeData.filter(e => e.from === nodeId || e.to === nodeId).map(e => e.id));
+            }
+        }
+    });
 
-            const circle = document.createElementNS(svgNS, 'circle');
-            circle.setAttribute('cx', vx);
-            circle.setAttribute('cy', vy);
-            circle.setAttribute('r', '12');
-            circle.setAttribute('fill', color);
-            circle.setAttribute('stroke', '#fff');
-            circle.setAttribute('stroke-width', '2');
-            circle.setAttribute('cursor', 'pointer');
-            circle.setAttribute('opacity', '0.9');
-            circle.style.filter = `drop-shadow(0 0 4px ${color})`;
-            circle.onclick = () => showVertexDetail(v);
-            circle.onmouseover = () => circle.setAttribute('r', '15');
-            circle.onmouseout = () => circle.setAttribute('r', '12');
-            svg.appendChild(circle);
+    network.on('doubleClick', function(params) {
+        if (params.nodes.length > 0) {
+            const nodeId = params.nodes[0];
+            const vertex = vertices.find(v => v.id === nodeId);
+            if (vertex) {
+                // 双击聚焦并放大
+                network.focus(nodeId, {
+                    scale: 1.5,
+                    animation: { duration: 500, easingFunction: 'easeInOutQuad' }
+                });
+            }
+        }
+    });
 
-            const label = document.createElementNS(svgNS, 'text');
-            label.setAttribute('x', vx);
-            label.setAttribute('y', vy + 4);
-            label.setAttribute('text-anchor', 'middle');
-            label.setAttribute('fill', 'white');
-            label.setAttribute('font-size', '8');
-            label.setAttribute('pointer-events', 'none');
-            label.textContent = v.label.substring(0, 4);
-            svg.appendChild(label);
+    // 更新统计
+    document.getElementById('stat-nodes').textContent = vertices.length;
+    document.getElementById('stat-edges').textContent = edges.length;
+    document.getElementById('stat-physics').textContent = physicsEnabled ? 'ON' : 'OFF';
+}
+
+// 图控制函数
+function graphZoomIn() {
+    if (network) {
+        const scale = network.getScale() * 1.2;
+        network.moveTo({ scale: scale, animation: { duration: 300, easingFunction: 'easeInOutQuad' } });
+    }
+}
+
+function graphZoomOut() {
+    if (network) {
+        const scale = network.getScale() * 0.8;
+        network.moveTo({ scale: scale, animation: { duration: 300, easingFunction: 'easeInOutQuad' } });
+    }
+}
+
+function graphFit() {
+    if (network) {
+        network.fit({ animation: { duration: 500, easingFunction: 'easeInOutQuad' } });
+    }
+}
+
+function graphToggleLabels() {
+    showLabels = !showLabels;
+    if (network) {
+        const nodes = network.body.data.nodes;
+        nodes.forEach(node => {
+            const vertex = state.graph.vertices.find(v => v.id === node.id);
+            if (vertex) {
+                node.label = showLabels ? vertex.label : '';
+            }
         });
-    });
+        nodes.update(nodes);
+    }
+    showToast(showLabels ? '显示标签' : '隐藏标签', 'info');
+}
 
-    // 图例
-    const legendX = 20;
-    const legendY = height - 20;
-    const legendItems = [
-        { label: '客户', color: classColors['telecom.customer'] },
-        { label: '账户', color: classColors['telecom.account'] },
-        { label: '设备', color: classColors['telecom.device'] },
-        { label: '套餐', color: classColors['telecom.plan'] },
-        { label: '订单', color: classColors['telecom.order'] },
-        { label: '基站', color: classColors['telecom.cell_tower'] }
-    ];
-
-    legendItems.forEach((item, i) => {
-        const x = legendX + i * 70;
-
-        const dot = document.createElementNS(svgNS, 'circle');
-        dot.setAttribute('cx', x);
-        dot.setAttribute('cy', legendY);
-        dot.setAttribute('r', '6');
-        dot.setAttribute('fill', item.color);
-        svg.appendChild(dot);
-
-        const text = document.createElementNS(svgNS, 'text');
-        text.setAttribute('x', x + 12);
-        text.setAttribute('y', legendY + 4);
-        text.setAttribute('fill', '#94a3b8');
-        text.setAttribute('font-size', '11');
-        text.textContent = item.label;
-        svg.appendChild(text);
-    });
+function graphTogglePhysics() {
+    physicsEnabled = !physicsEnabled;
+    if (network) {
+        network.setOptions({ physics: { enabled: physicsEnabled } });
+    }
+    document.getElementById('stat-physics').textContent = physicsEnabled ? 'ON' : 'OFF';
+    showToast(physicsEnabled ? '物理引擎开启' : '物理引擎关闭', 'info');
 }
 
 function showVertexDetail(vertex) {
@@ -901,15 +917,43 @@ function queryByClass(classId) {
 
     if (!resultsEl) return;
 
+    // 在图上高亮选中节点
+    if (network) {
+        const selectedIds = vertices.map(v => v.id);
+        network.selectNodes(selectedIds, true);
+
+        // 聚焦到选中区域
+        if (vertices.length > 0) {
+            const ids = selectedIds.slice(0, 1);
+            if (ids.length > 0) {
+                network.focus(ids[0], {
+                    scale: 1.0,
+                    animation: { duration: 500, easingFunction: 'easeInOutQuad' }
+                });
+            }
+        }
+    }
+
     if (vertices.length === 0) {
         resultsEl.innerHTML = '<p class="placeholder">无数据</p>';
         return;
     }
 
+    const classIcons = {
+        'telecom.customer': '👤',
+        'telecom.account': '💳',
+        'telecom.device': '📱',
+        'telecom.plan': '📦',
+        'telecom.cell_tower': '📡',
+        'telecom.call_record': '📞',
+        'telecom.data_usage': '📊',
+        'telecom.order': '🛒'
+    };
+
     resultsEl.innerHTML = vertices.slice(0, 10).map(v => `
-        <div class="history-item" style="cursor: pointer; padding: 12px; margin-bottom: 8px; background: var(--bg-card); border-radius: 8px;" onclick="showVertexDetail(state.graph.vertices.find(x => x.id === '${v.id}'))">
+        <div class="history-item" style="cursor: pointer; padding: 12px; margin-bottom: 8px; background: var(--bg-card); border-radius: 8px;" onclick="focusOnVertex('${v.id}')">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 20px;">${getClassIcon(v.class)}</span>
+                <span style="font-size: 20px;">${classIcons[v.class] || '📌'}</span>
                 <div>
                     <div style="font-weight: 600;">${v.label}</div>
                     <div style="font-size: 11px; color: var(--text-muted);">
@@ -921,7 +965,21 @@ function queryByClass(classId) {
     `).join('');
 
     if (vertices.length > 10) {
-        resultsEl.innerHTML += `<p style="text-align: center; color: var(--text-muted); font-size: 12px;">...还有 ${vertices.length - 10} 条记录</p>`;
+        resultsEl.innerHTML += `<p style="text-align: center; color: var(--text-muted); font-size: 12px;">...还有 ${vertices.length - 10} 条记录，点击查看更多</p>`;
+    }
+}
+
+function focusOnVertex(vertexId) {
+    if (network) {
+        network.focus(vertexId, {
+            scale: 1.5,
+            animation: { duration: 500, easingFunction: 'easeInOutQuad' }
+        });
+        network.selectNodes([vertexId], true);
+    }
+    const vertex = state.graph.vertices.find(v => v.id === vertexId);
+    if (vertex) {
+        showVertexDetail(vertex);
     }
 }
 
